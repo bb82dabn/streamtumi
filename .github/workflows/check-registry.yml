@@ -1,0 +1,19 @@
+name: Check storage distribution
+on:
+  push:
+    branches: [fix/storage-image-check]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Check original and upstream registry
+        run: |
+          original=$(awk '/image: minio\/minio:/ {print $2}' compose.yaml)
+          for image in "$original" "quay.io/${original%@*}" "quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z" "quay.io/minio/minio:RELEASE.2025-10-15T17-29-55Z"; do
+            echo "Checking $image"
+            docker pull -q "$image" && docker image inspect "$image" --format '{{json .RepoDigests}}' || echo unavailable
+          done
