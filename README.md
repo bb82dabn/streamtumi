@@ -2,9 +2,9 @@
 
 **Run your own scheduled TV and radio channels.** A viewer joining halfway through a show tunes in at the same point as everyone already watching. Build a lineup from your media and share it through a browser, mobile device or Roku.
 
-**[Download v0.2.0-rc.1 (source ZIP)](https://github.com/bb82dabn/streamtumi/releases/download/v0.2.0-rc.1/streamtumi-v0.2.0-rc.1.zip)** · [Release notes](https://github.com/bb82dabn/streamtumi/releases/tag/v0.2.0-rc.1)
+**[Download v0.2.0 (source ZIP)](https://github.com/bb82dabn/streamtumi/releases/download/v0.2.0/streamtumi-v0.2.0.zip)** · [Release notes](https://github.com/bb82dabn/streamtumi/releases/tag/v0.2.0) · [Storage upgrades](docs/self-hosting.md#bundled-storage-and-upgrades)
 
-Release candidate for testing. The pinned MinIO image may fail to download on a fresh installation.
+For existing installations, check volume access for UID 1001 before upgrading. The bundled MinIO image is a legacy compatibility build.
 
 [Local quick start](#local-quick-start) · [Production](#production) · [Optional services](#optional-profiles) · [Clients](#clients)
 
