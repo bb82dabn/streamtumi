@@ -13,7 +13,11 @@ jobs:
       - name: Check original and upstream registry
         run: |
           original=$(awk '/image: minio\/minio:/ {print $2}' compose.yaml)
-          for image in "$original" "quay.io/${original%@*}" "quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z" "quay.io/minio/minio:RELEASE.2025-10-15T17-29-55Z"; do
+          for image in bitnamilegacy/minio:2025.4.22 bitnami/minio:2025.4.22 public.ecr.aws/bitnami/minio:2025.4.22 docker.io/bitnamilegacy/minio:2025.9.7; do
             echo "Checking $image"
-            docker pull -q "$image" && docker image inspect "$image" --format '{{json .RepoDigests}}' || echo unavailable
+            if docker pull -q "$image"; then
+              docker image inspect "$image" --format '{{json .RepoDigests}} {{json .Config.Entrypoint}} {{json .Config.User}}'
+              docker buildx imagetools inspect "$image" | head -n 14
+              docker run --rm --network none --entrypoint /bin/sh "$image" -c 'command -v minio; command -v curl; command -v mc; minio --version'
+            fi
           done
