@@ -1,0 +1,48 @@
+name: Package StreamTumi v0.2.0-rc.1
+on:
+  push:
+    branches: ['release/v0.2.0-rc.1']
+    paths: ['.github/workflows/package-release.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'bb82dabn/streamtumi'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: edbb0280c1d46e54c836c2892aeda3b2889dc522
+          persist-credentials: false
+      - name: Package and check tracked source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "edbb0280c1d46e54c836c2892aeda3b2889dc522"
+          git archive --format=zip --prefix=streamtumi-v0.2.0-rc.1/ -o "$RUNNER_TEMP/streamtumi-v0.2.0-rc.1.zip" HEAD
+          cd "$RUNNER_TEMP"
+          unzip -tq streamtumi-v0.2.0-rc.1.zip
+          unzip -q streamtumi-v0.2.0-rc.1.zip
+          test -s streamtumi-v0.2.0-rc.1/compose.yaml
+          test -s streamtumi-v0.2.0-rc.1/README.md
+          test -s streamtumi-v0.2.0-rc.1/scripts/local-setup.py
+          test ! -e streamtumi-v0.2.0-rc.1/.env
+          sha256sum streamtumi-v0.2.0-rc.1.zip >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish checked archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: |
+            This release candidate updates dependencies across the web app, contracts, mobile app and WeatherStar. It switches S3 access to the AWS SDK, updates the mobile project to Expo SDK 58 and adds a local setup script that preserves existing configuration.
+            
+            **Known installation issue** — The pinned MinIO container image returned HTTP 404 during testing. Playback was tested with a substitute image. The included Compose configuration still uses the original image, so a fresh installation can fail. Test in an isolated environment before upgrading.
+            
+            For a fresh local test, extract the attached source ZIP on Linux with Python 3.8+ and Docker Compose v2. In the extracted project folder, run:
+            
+            ```sh
+            python3 scripts/local-setup.py --config-only
+            docker compose pull minio
+            ```
+            
+            If the pull succeeds, run `docker compose up -d --build` and follow the [administrator setup instructions](https://github.com/bb82dabn/streamtumi/blob/v0.2.0-rc.1/README.md#local-quick-start). The package builds locally and includes mobile and Roku source code.
+        run: |
+          printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
+          gh release create v0.2.0-rc.1 "$RUNNER_TEMP/streamtumi-v0.2.0-rc.1.zip" --repo bb82dabn/streamtumi --target edbb0280c1d46e54c836c2892aeda3b2889dc522 --title "StreamTumi v0.2.0-rc.1" --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false
