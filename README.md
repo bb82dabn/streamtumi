@@ -2,6 +2,10 @@
 
 **Run your own scheduled TV and radio channels.** A viewer joining halfway through a show tunes in at the same point as everyone already watching. Build a lineup from your media and share it through a browser, mobile device or Roku.
 
+**[Download v0.2.0-rc.1 (source ZIP)](https://github.com/bb82dabn/streamtumi/releases/download/v0.2.0-rc.1/streamtumi-v0.2.0-rc.1.zip)** · [Release notes](https://github.com/bb82dabn/streamtumi/releases/tag/v0.2.0-rc.1)
+
+Release candidate for testing. The pinned MinIO image may fail to download on a fresh installation.
+
 [Local quick start](#local-quick-start) · [Production](#production) · [Optional services](#optional-profiles) · [Clients](#clients)
 
 ![StreamTumi](public/branding/streamtumi-social.png)
