@@ -21,6 +21,11 @@ unavoidable vendor patch in this file.
   updates dependencies within upstream-compatible declared ranges and resolves
   the high-severity `brace-expansion`, `fast-uri`, and `js-yaml` advisories plus
   the moderate `qs` advisory present in the imported lockfile.
+- `package-lock.json`: refreshed on 2026-12-29 with targeted `npm update`
+  within upstream-declared ranges to resolve current high/critical and moderate
+  advisories (`cross-spawn`, `proxy-addr`, `body-parser`, `source-map-js`,
+  `fast-uri`, `qs`, `semver`, `terser`, and `eslint`/`minimatch`). Upstream
+  `package.json`, license, and attribution are unchanged.
 - Removed four trailing-whitespace occurrences so the public Git tree passes
   `git diff --check`; no executable behavior changed.
 

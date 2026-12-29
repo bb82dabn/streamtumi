@@ -33,6 +33,7 @@ def initialize():
         fd = os.open(TARGET, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     except FileExistsError:
         sys.exit("Existing .env left untouched. Review it before running docker compose up -d --build.")
+    os.fchmod(fd, 0o600)
     with os.fdopen(fd, "w", encoding="utf8") as handle:
         handle.write("\n".join(lines) + "\n")
     print("Created a local-only .env. Keep this file private.", flush=True)

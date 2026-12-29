@@ -64,8 +64,12 @@ Replace every documented placeholder. At minimum, review:
 - `APP_URL`, the canonical public origin, including `https://`;
 - `APP_DOMAIN`, the hostname used by Caddy;
 - `APP_SECRET`, with at least 48 random characters;
-- `POSTGRES_PASSWORD` and `MINIO_ROOT_PASSWORD`;
-- `S3_ACCESS_KEY`, `S3_SECRET_KEY`, and `S3_BUCKET`;
+- `POSTGRES_PASSWORD` and `MINIO_ROOT_PASSWORD`, using URL-safe characters for
+  the database password because Compose interpolates it into `DATABASE_URL`
+  when `DATABASE_URL` is blank;
+- `S3_ACCESS_KEY`, `S3_SECRET_KEY`, and `S3_BUCKET` — leave `S3_SECRET_KEY`
+  blank to reuse `MINIO_ROOT_PASSWORD` for bundled MinIO, or set external
+  credentials when using a separately managed S3-compatible service;
 - `REGISTRATION_ENABLED`, which defaults to `false` in Compose;
 - upload, retention, playout, and worker concurrency limits;
 - optional SMTP and mobile association values; and
@@ -84,8 +88,10 @@ For a loopback-only evaluation, set:
 
 ```dotenv
 APP_URL=http://localhost:3000
+APP_DOMAIN=localhost
 ALLOW_INSECURE_HTTP=true
 APP_BIND_ADDRESS=127.0.0.1
+REGISTRATION_ENABLED=false
 ```
 
 Production requires an HTTPS `APP_URL`. Do not enable insecure HTTP for a

@@ -75,6 +75,16 @@ Security audit output is a triage input, not proof that an artifact is safe.
 Determine whether the vulnerable path is installed, shipped, reachable, and
 fixed without introducing an incompatible change.
 
+### Recent dependency remediation
+
+- Root S3 access now uses the maintained `@aws-sdk/client-s3` client instead of
+  `minio`, removing the `query-string`/`decode-uri-component` and `stream-json`
+  dependency chains.
+- Mobile now uses Expo SDK 58 with `expo-router@58.1.2`, removing the
+  `query-string` dependency chain. `@expo/fingerprint` still pins `minimatch`
+  `11.0.31` in `apps/mobile/package.json`; remove that override when Expo ships
+  a release requiring a patched `minimatch` range.
+
 ## WeatherStar 4000+
 
 The optional weather profile currently vendors WeatherStar 4000+ commit
