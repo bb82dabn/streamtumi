@@ -1,0 +1,68 @@
+name: Self-hosting smoke test
+on:
+  push:
+    branches: [main, fix/minio-distribution]
+    paths:
+      - compose.yaml
+      - Dockerfile
+      - .env.example
+      - scripts/local-setup.py
+      - lib/storage.ts
+      - .github/workflows/self-hosting.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fresh-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: streamtumi-smoke
+      COMPOSE_PROGRESS: plain
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Pull pinned dependencies and verify storage
+        run: |
+          python3 scripts/local-setup.py --config-only
+          docker compose pull postgres valkey minio
+          docker compose up --wait --wait-timeout 90 minio
+      - name: Start the unmodified default stack
+        run: |
+          docker compose up -d --build --wait --wait-timeout 240
+          curl -fsS http://localhost:3000/api/health
+      - name: Create and sign in as a disposable administrator
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, urllib.request
+          output = subprocess.check_output(["docker","compose","exec","-T","app","npm","run","admin:bootstrap","--","--email","smoke@example.com","--display-name","Smoke Test"],text=True)
+          password = next(line.split(": ",1)[1] for line in output.splitlines() if line.startswith("Temporary password: "))
+          body = json.dumps(dict(email="smoke@example.com",password=password)).encode()
+          req = urllib.request.Request("http://localhost:3000/api/auth/login",body,{"Content-Type":"application/json","Origin":"http://localhost:3000"})
+          with urllib.request.urlopen(req,timeout=20) as response:
+              assert json.load(response)["ok"] and response.headers.get("Set-Cookie")
+          PY
+      - name: Check S3 write, recreation and byte-range playback reads
+        run: |
+          docker compose exec -T app node - <<'JS'
+          const {S3Client,PutObjectCommand}=require('@aws-sdk/client-s3')
+          const e=process.env
+          const s=new S3Client({endpoint:'http://minio:9000',region:e.S3_REGION,forcePathStyle:true,credentials:{accessKeyId:e.S3_ACCESS_KEY,secretAccessKey:e.S3_SECRET_KEY}})
+          s.send(new PutObjectCommand({Bucket:e.S3_BUCKET,Key:'smoke.bin',Body:Buffer.from('streamtumi')})).catch(err=>{console.error(err.name);process.exit(1)})
+          JS
+          docker compose down
+          docker compose up -d --no-build --wait --wait-timeout 240
+          curl -fsS http://localhost:3000/api/health
+          docker compose exec -T app node - <<'JS'
+          const {S3Client,GetObjectCommand}=require('@aws-sdk/client-s3')
+          const e=process.env
+          const s=new S3Client({endpoint:'http://minio:9000',region:e.S3_REGION,forcePathStyle:true,credentials:{accessKeyId:e.S3_ACCESS_KEY,secretAccessKey:e.S3_SECRET_KEY}})
+          s.send(new GetObjectCommand({Bucket:e.S3_BUCKET,Key:'smoke.bin',Range:'bytes=6-9'})).then(async r=>{
+            if(r.$metadata.httpStatusCode!==206 || await r.Body.transformToString()!=='tumi')process.exit(1)
+          }).catch(err=>{console.error(err.name);process.exit(1)})
+          JS
+      - if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail=30 minio migrate app worker
