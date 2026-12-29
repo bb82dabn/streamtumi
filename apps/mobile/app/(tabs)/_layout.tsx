@@ -27,7 +27,7 @@ export default function TabLayout() {
         tabBarLabelStyle: { fontSize: 10, fontWeight: "800", paddingBottom: 4 },
         tabBarIcon: ({ color, focused, size }) => {
           const pair = icons[route.name as keyof typeof icons] ?? icons.index;
-          return <Ionicons name={focused ? pair[0] : pair[1]} color={color} size={size} />;
+          return <Ionicons name={focused ? pair[0] : pair[1]} color={typeof color === "string" ? color : undefined} size={size} />;
         },
       })}
     >

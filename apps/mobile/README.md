@@ -1,6 +1,6 @@
 # StreamTumi Mobile
 
-Expo SDK 57 client for the StreamTumi TV and Radio catalog. Development,
+Expo SDK 58 client for the StreamTumi TV and Radio catalog. Development,
 native project generation, signing, and release builds are local only.
 
 ## Configuration
@@ -41,5 +41,13 @@ Picture in Picture and background audio require a generated development or
 release build because Expo Go cannot apply those native settings.
 
 The app shell is portrait and iPhone-focused. TV playback retains Expo Video's
-native landscape fullscreen request. Expo SDK 57 targets iOS 16.4 and newer;
+native landscape fullscreen request. Expo SDK 58 targets iOS 16.4 and newer;
 Android targets minSdk 29 and newer.
+
+## Dependency overrides
+
+`@expo/fingerprint` is pinned to `minimatch` `11.0.31` because Expo SDK 58
+declares `minimatch` `^10.2.6`, which has no patched 10.x release for current
+advisories. The override uses the same `Minimatch` class API and is verified by
+`npm run check`; remove it once Expo ships a release with a patched
+`minimatch` range.

@@ -56,25 +56,29 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Generate independent secrets:
+Generate independent URL-safe hex secrets:
 
 ```sh
-openssl rand -base64 48
-openssl rand -base64 36
-openssl rand -base64 36
+openssl rand -hex 48
+openssl rand -hex 36
+openssl rand -hex 36
 ```
 
 Put those values in `APP_SECRET`, `POSTGRES_PASSWORD`, and
-`MINIO_ROOT_PASSWORD`. For loopback-only evaluation, also set:
+`MINIO_ROOT_PASSWORD`. Use URL-safe characters for `POSTGRES_PASSWORD`
+because Compose interpolates it into `DATABASE_URL` when `DATABASE_URL` is
+left blank. For loopback-only evaluation, also set:
 
 ```dotenv
 APP_URL=http://localhost:3000
 APP_DOMAIN=localhost
+APP_BIND_ADDRESS=127.0.0.1
 ALLOW_INSECURE_HTTP=true
+REGISTRATION_ENABLED=false
 S3_SECRET_KEY=
 ```
 
-Leave `S3_SECRET_KEY` blank for bundled storage so Compose uses `MINIO_ROOT_PASSWORD`. For external storage use the credentials supplied by that provider.
+Leave `S3_SECRET_KEY` blank for bundled storage so Compose uses `MINIO_ROOT_PASSWORD`. For external storage, set `S3_ENDPOINT`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY` to the credentials supplied by that provider.
 
 Start the CPU-first core:
 

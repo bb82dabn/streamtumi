@@ -47,6 +47,7 @@
     "roku:deploy": "bsc --project roku/bsconfig.json --create-package --deploy --host \"$ROKU_DEV_TARGET\" --password \"$ROKU_DEV_PASSWORD\""
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1198.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -57,16 +58,15 @@
     "hls.js": "^1.7.0",
     "ioredis": "^5.7.0",
     "lucide-react": "^0.539.0",
-    "minio": "^8.0.5",
-    "next": "16.3.5",
-    "nodemailer": "^10.0.10",
+    "next": "16.4.5",
+    "nodemailer": "^10.1.4",
     "pg": "^8.16.3",
     "playwright-core": "^1.62.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "server-only": "^0.0.1",
-    "sharp": "0.35.4",
-    "zod": "^4.0.17"
+    "sharp": "0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
@@ -81,6 +81,6 @@
     "roku-deploy": "3.18.2",
     "tsx": "^4.20.3",
     "typescript": "^5.9.2",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   }
 }

@@ -1,6 +1,6 @@
 # Mobile Releases
 
-StreamTumi mobile is an Expo SDK 57 project rooted at `apps/mobile`. Native
+StreamTumi mobile is an Expo SDK 58 project rooted at `apps/mobile`. Native
 projects are generated locally and intentionally excluded from source control.
 There is no remote build or release service in this repository.
 
