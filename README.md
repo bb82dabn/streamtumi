@@ -1,6 +1,6 @@
-# StreamTumi
+# StreamTumi — Self-hosted TV and radio streaming
 
-**Run your own scheduled TV and radio channels.** A viewer joining halfway through a show tunes in at the same point as everyone already watching. Build a lineup from your media and share it through a browser, mobile device or Roku.
+**Run your own scheduled TV and radio channels.** A viewer joining halfway through a show tunes in at the same point as everyone already watching. Build a program guide from your media library and stream to browsers, mobile devices and Roku.
 
 **[Download v0.2.0 (source ZIP)](https://github.com/bb82dabn/streamtumi/releases/download/v0.2.0/streamtumi-v0.2.0.zip)** · [Release notes](https://github.com/bb82dabn/streamtumi/releases/tag/v0.2.0) · [Storage upgrades](docs/self-hosting.md#bundled-storage-and-upgrades)
 
