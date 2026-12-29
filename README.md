@@ -1,8 +1,8 @@
 # StreamTumi
 
-StreamTumi is a free, self-hosted platform for creating synchronized online TV
-and radio stations. Operators upload or import media, arrange programming, and
-share browser, mobile, or Roku playback from infrastructure they control.
+**Run your own scheduled TV and radio channels.** A viewer joining halfway through a show tunes in at the same point as everyone already watching. Build a lineup from your media and share it through a browser, mobile device or Roku.
+
+[Local quick start](#local-quick-start) · [Production](#production) · [Optional services](#optional-profiles) · [Clients](#clients)
 
 ![StreamTumi](public/branding/streamtumi-social.png)
 
@@ -36,6 +36,19 @@ temporary disk.
 
 ## Local quick start
 
+For a new local test on Linux, install Git, Docker Compose v2 and Python 3.8 or later. From a terminal on the Docker host, run:
+
+```sh
+git clone https://github.com/bb82dabn/streamtumi.git
+cd streamtumi
+python3 scripts/local-setup.py
+```
+
+The script creates a private `.env`, generates credentials, validates Compose and starts the core services. It refuses to overwrite existing settings. Use `--config-only` to inspect the generated configuration before starting Docker. Keep the default loopback binding and use a clean shell without environment overrides. For an existing install, review your settings and run `docker compose up -d --build` directly.
+
+<details>
+<summary>Manual setup without Python</summary>
+
 Copy and protect the environment template:
 
 ```sh
@@ -58,7 +71,10 @@ Put those values in `APP_SECRET`, `POSTGRES_PASSWORD`, and
 APP_URL=http://localhost:3000
 APP_DOMAIN=localhost
 ALLOW_INSECURE_HTTP=true
+S3_SECRET_KEY=
 ```
+
+Leave `S3_SECRET_KEY` blank for bundled storage so Compose uses `MINIO_ROOT_PASSWORD`. For external storage use the credentials supplied by that provider.
 
 Start the CPU-first core:
 
@@ -67,7 +83,11 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Create the first administrator without enabling public registration:
+</details>
+
+### Create the first administrator
+
+Once the app is healthy, create the first administrator without enabling public registration:
 
 ```sh
 docker compose exec app npm run admin:bootstrap -- \
