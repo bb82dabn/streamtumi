@@ -1,0 +1,45 @@
+name: Package StreamTumi v0.2.0
+on:
+  push:
+    branches: ['release/v0.2.0']
+    paths: ['.github/workflows/package-release.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'bb82dabn/streamtumi'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 293d71d2a1560183c75df0895deb902b98381841
+          persist-credentials: false
+      - name: Package and check tracked source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "293d71d2a1560183c75df0895deb902b98381841"
+          git archive --format=zip --prefix=streamtumi-v0.2.0/ -o "$RUNNER_TEMP/streamtumi-v0.2.0.zip" HEAD
+          cd "$RUNNER_TEMP"
+          unzip -tq streamtumi-v0.2.0.zip
+          unzip -q streamtumi-v0.2.0.zip
+          test -s streamtumi-v0.2.0/compose.yaml
+          test -s streamtumi-v0.2.0/README.md
+          test -s streamtumi-v0.2.0/scripts/local-setup.py
+          test ! -e streamtumi-v0.2.0/.env
+          sha256sum streamtumi-v0.2.0.zip >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish checked archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: |
+            StreamTumi v0.2.0 fixes the missing MinIO download that blocked new installations. The default stack now uses a digest-pinned Bitnami Legacy build of the same server version. It also includes the updated S3 adapter, dependency updates and Expo SDK 58 mobile source.
+            
+            **New installation** — Extract the attached source ZIP on Linux with Docker Compose v2 and Python 3.8+. Run `python3 scripts/local-setup.py` in the extracted directory, then [create your administrator](https://github.com/bb82dabn/streamtumi/blob/v0.2.0/README.md#local-quick-start).
+            
+            **Upgrading** — Back up the database and object storage first. Keep your Compose project name and existing volume. The replacement runs as UID 1001. [Review volume permissions and rollback steps](https://github.com/bb82dabn/streamtumi/blob/v0.2.0/docs/self-hosting.md#bundled-storage-and-upgrades) before proceeding.
+            
+            **Storage lifecycle** — This is a legacy compatibility image. Keep it private and plan for maintained storage in production.
+            
+            The Linux CI smoke test covers fresh startup, administrator login, storage writes and partial reads after container recreation.
+        run: |
+          printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
+          gh release create v0.2.0 "$RUNNER_TEMP/streamtumi-v0.2.0.zip" --repo bb82dabn/streamtumi --target 293d71d2a1560183c75df0895deb902b98381841 --title "StreamTumi v0.2.0" --notes-file "$RUNNER_TEMP/notes.md" --latest
