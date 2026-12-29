@@ -1,9 +1,6 @@
 # Self-Hosting
 
-> The Compose command forms in this guide were checked against the current
-> `compose.yaml` and `compose.gpu.yaml` with `docker compose config`. This is not
-> a claim that the services were started or that a production deployment was
-> tested. Validate the complete deployment on the host that will operate it.
+The self-hosting workflow exercises the default stack on a disposable Linux runner. Validate custom profiles, networking and backups on your own host.
 
 ## Deployment model
 
@@ -34,6 +31,19 @@ Optional profiles add these services:
 
 Profiles can be combined. Selecting `tv` already starts `media-worker`; it is
 not necessary to also select `media` solely for TV processing.
+
+## Bundled storage and upgrades
+
+The default Compose stack pins Bitnami Legacy MinIO 2025.4.22 by its multi-platform digest. This matches the previous upstream server version and replaces the unavailable Docker Hub image. It is a frozen compatibility build. Keep the API private and the console on loopback. For long-lived production use, plan a move to maintained S3-compatible storage. External S3 settings alone do not remove the Compose dependency on the bundled service.
+
+**Fresh installs** use the standard setup below. The server runs as UID 1001 and stores objects at the root of the existing `minio-data` volume. The mount inside the container changed from `/data` to `/bitnami/minio/data`. Do not create another nested data folder or change the Compose project name.
+
+**Existing installations**
+
+1. Keep the original Compose file, image, project name and private `.env`. Stop writers and take a consistent backup of PostgreSQL and the complete object volume, including hidden metadata. Verify the backup against an isolated copy before upgrading. Never use `docker compose down -v` for an upgrade.
+2. Test the upgrade on a copy first. If you use a bind mount, update its container destination. Check that UID 1001 can read and write the volume root and its contents. Earlier installations may have root-owned files. Arrange access on the offline copy before starting. This update never recursively changes permissions.
+3. From the updated project directory, run `docker compose pull minio`, then `docker compose up -d --build`. Keep the same bucket and credentials. Check `docker compose ps`, `docker compose logs --tail=50 minio` and `/api/health`. Verify a known upload plays, then test a new upload and playback after restart.
+4. If a bucket appears empty or permissions fail, stop the new stack and check the project name, volume and ownership before writing new data. To roll back, use the saved image and configuration with the matching database and storage snapshot.
 
 ## Prerequisites
 

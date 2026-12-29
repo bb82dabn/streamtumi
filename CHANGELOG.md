@@ -8,19 +8,21 @@ and this project intends to use
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Fixed
+
+- Restore clean Docker installs with a digest-pinned MinIO compatibility image. Preserve the named volume and document access for UID 1001.
+- Exercise image pulls, startup, administrator login and persistent S3 range reads in GitHub Actions.
+- Align S3 credentials with local setup and update the S3 client, mobile SDK and dependencies.
+
+## [0.1.0] - 2026-09-24
+
 ### Added
 
 - Public licensing, trademark, third-party notice, contribution, security,
   conduct, support, and operational documentation.
 - GitHub issue and pull request templates for public collaboration.
-
-### Changed
-
-- The codebase is transitioning toward the standalone v0.1 architecture. Until
-  that transition is complete, checked-in code and configuration may refer to
-  components that are not part of the public target.
-
-## [0.1.0] - Not yet released
 
 ### Target scope
 
